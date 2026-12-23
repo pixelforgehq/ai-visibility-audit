@@ -6,14 +6,14 @@
 
 صفر مكتبات خارجية — بايثون قياسي فقط. والتقارير **بالعربية والإنجليزية**، لأن أغلب أدوات AEO بتتجاهل الويب ثنائي اللغة تمامًا. والترجمة العربية كاملة: رسائل كل فحص، وأسماء التصنيفات، وعناوين الأقسام، وقائمة «أصلح أولًا»، وتقرير المقارنة.
 
-## التثبيت
+> 🌐 **ديمو بدون تثبيت:** افتح [الديمو المباشر](https://pixelforgehq.github.io/ai-visibility-audit/) في المتصفح.  ## التثبيت
 
 ```bash
 git clone https://github.com/pixelforgehq/ai-visibility-audit
 cd ai-visibility-audit && pip install -e .
 ```
 
-> **حالة PyPI:** الإصدار على PyPI **لسه قيد الانتظار**، فالتثبيت من المصدر أعلاه هو الطريق المدعوم حاليًا. لما ينزل، هيشتغل بنفس الطريقة بـ `pip install ai-visibility-audit` أو `uvx ai-visibility-audit https://example.com` — لحد وقتها الأوامر دي مش هتشتغل، ومش هنوهمك بغير كده.
+> **حالة PyPI:** الإصدار على PyPI **متاح دلوقتي**: `pip install ai-visibility-audit`، أو شغّل خادم MCP بـ `uvx ai-visibility-audit mcp`. والتثبيت من المصدر أعلاه شغال كمان. لما ينزل، هيشتغل بنفس الطريقة بـ `pip install ai-visibility-audit` أو `uvx ai-visibility-audit https://example.com` — لحد وقتها الأوامر دي مش هتشتغل، ومش هنوهمك بغير كده.
 
 ## الاستخدام
 
