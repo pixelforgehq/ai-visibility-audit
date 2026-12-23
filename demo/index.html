@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ai-visibility-audit — Is your site visible to AI answer engines?</title>
+<meta name="description" content="Free, no-signup demo of ai-visibility-audit: check robots.txt and llms.txt from your browser, generate the exact CLI command, and explore a real sample report. English and Arabic.">
+<meta property="og:title" content="ai-visibility-audit — Is your site visible to AI answer engines?">
+<meta property="og:description" content="Audit how ChatGPT, Claude, Gemini and Perplexity see your website. Zero dependencies, English + Arabic reports.">
+<meta property="og:type" content="website">
+<!-- When hosting, point og:image at assets/social-preview.png on your domain. -->
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131a30; --panel2:#0f1528; --ink:#e8ecf8; --muted:#9aa7c7;
+    --accent:#5eead4; --accent2:#818cf8; --warn:#fbbf24; --fail:#fb7185; --pass:#34d399;
+    --line:#26304f; --code:#0a0f1e; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;
+       background:radial-gradient(1100px 500px at 80% -10%,#1e2a52 0,var(--bg) 55%);color:var(--ink);line-height:1.6}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 20px 72px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0 28px}
+  .logo{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:1.05rem}
+  .logo span{color:var(--accent)}
+  .lang-btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;
+            padding:7px 16px;cursor:pointer;font:inherit}
+  .lang-btn:hover{border-color:var(--accent)}
+  h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.12;margin:.2em 0 .35em;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;
+           background-clip:text;color:transparent}
+  .lede{font-size:1.13rem;color:var(--muted);max-width:46em;margin:0 0 10px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  .badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 13px;
+         font-size:.85rem;color:var(--muted)}
+  .badge b{color:var(--ink);font-weight:600}
+  section{margin-top:44px}
+  h2{font-size:1.55rem;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 18px;max-width:52em}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+        border-radius:var(--radius);padding:22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .check-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .check-card .pts{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);font-weight:700}
+  .check-card h3{margin:.35em 0 .3em;font-size:1.02rem}
+  .check-card p{margin:0;color:var(--muted);font-size:.93rem}
+  form .row{display:flex;flex-wrap:wrap;gap:10px}
+  input[type=url],input[type=text],select,input[type=number]{
+    background:var(--code);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    padding:12px 14px;font:inherit}
+  input[type=url]{flex:1 1 320px;font-size:1.05rem}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .opts{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:16px;align-items:end}
+  .opts label{display:flex;flex-direction:column;gap:5px;font-size:.88rem;color:var(--muted)}
+  .opts label.inline{flex-direction:row;align-items:center;gap:8px;padding-bottom:12px;color:var(--ink)}
+  button.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#08111f;border:0;
+    border-radius:10px;padding:12px 24px;font:inherit;font-weight:700;cursor:pointer}
+  button.primary:hover{filter:brightness(1.08)}
+  button.primary:disabled{opacity:.55;cursor:wait}
+  .honesty{border-inline-start:4px solid var(--warn);background:rgba(251,191,36,.07);
+           border-radius:0 10px 10px 0;padding:12px 16px;color:#f5e3b3;font-size:.94rem;margin-top:18px}
+  [dir=rtl] .honesty{border-radius:10px 0 0 10px}
+  .result{margin-top:16px;display:none}
+  .result.show{display:block}
+  .verdict{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);
+           background:var(--panel);border-radius:12px;padding:14px 16px;margin-top:10px}
+  .verdict .icon{font-size:1.15rem;line-height:1.4}
+  .verdict h3{margin:0;font-size:1rem}
+  .verdict p{margin:.15em 0 0;color:var(--muted);font-size:.93rem}
+  .verdict pre{white-space:pre-wrap;word-break:break-word;background:var(--code);border-radius:8px;
+               padding:10px 12px;font-size:.8rem;color:var(--muted);max-height:180px;overflow:auto}
+  .cmd{position:relative;margin-top:12px}
+  .cmd pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+           overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;
+           direction:ltr;text-align:left;margin:0}
+  .copy{position:absolute;top:10px;inset-inline-end:10px;background:var(--panel);color:var(--ink);
+        border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;font-size:.82rem}
+  .copy:hover{border-color:var(--accent)}
+  .score-head{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+  .gauge{--pct:0;width:132px;height:132px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+         background:conic-gradient(var(--accent) calc(var(--pct)*1%),#232d4d 0)}
+  .gauge .inner{width:104px;height:104px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;text-align:center}
+  .gauge .num{font-size:1.7rem;font-weight:800;line-height:1}
+  .gauge .of{color:var(--muted);font-size:.78rem}
+  .band{font-size:1.25rem;font-weight:700}
+  .cats{flex:1 1 340px;display:grid;gap:9px}
+  .cat{display:grid;grid-template-columns:170px 1fr 62px;gap:12px;align-items:center;font-size:.9rem}
+  .cat .bar{height:9px;background:#232d4d;border-radius:99px;overflow:hidden}
+  .cat .fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px}
+  .cat .val{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);text-align:end}
+  ul.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+  ul.checks li{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;font-size:.93rem}
+  .tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;font-weight:700;letter-spacing:.06em;
+       border-radius:6px;padding:2px 8px;margin-inline-end:8px;vertical-align:2px}
+  .tag.pass{background:rgba(52,211,153,.15);color:var(--pass)}
+  .tag.warn{background:rgba(251,191,36,.15);color:var(--warn)}
+  .tag.fail{background:rgba(251,113,133,.15);color:var(--fail)}
+  .cid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+  .cmsg{color:var(--muted)}
+  .sample-switch{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .sample-switch button{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+    border-radius:999px;padding:8px 18px;cursor:pointer;font:inherit}
+  .sample-switch button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:.92rem}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:560px){.cat{grid-template-columns:118px 1fr 54px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">ai-visibility<span>-audit</span></div>
+    <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language / تبديل اللغة">العربية</button>
+  </header>
+
+  <main>
+    <h1 data-i18n="h1">Is your website visible to AI answer engines — <span class="grad">or invisible to them?</span></h1>
+    <p class="lede" data-i18n="lede">When someone asks ChatGPT, Claude, Gemini or Perplexity “what's the best X in my city?”, the answer is built from sites those engines can actually read, understand and trust. This free tool audits that machine-readability layer — 100 points, zero dependencies, reports in English and Arabic.</p>
+    <div class="badges">
+      <span class="badge"><b data-i18n="bFree">Free &amp; open source</b> · MIT</span>
+      <span class="badge"><b data-i18n="bNoSignup">No signup</b></span>
+      <span class="badge"><b>Python ≥ 3.10</b> · <span data-i18n="bZero">zero dependencies</span></span>
+      <span class="badge"><b>EN + عربي</b> · RTL</span>
+    </div>
+
+    <section aria-labelledby="try-h">
+      <h2 id="try-h" data-i18n="tryH">Try it on your site</h2>
+      <p class="sub" data-i18n="trySub">Enter a URL. Your browser will try to read its robots.txt and llms.txt directly, and we'll generate the exact command for the full 100-point audit. Nothing is sent to us — there is no backend and no tracking on this page.</p>
+      <div class="card">
+        <form id="auditForm">
+          <div class="row">
+            <label class="sr-only" for="urlInput">Website URL</label>
+            <input type="url" id="urlInput" placeholder="https://your-site.com" autocomplete="url"
+                   inputmode="url" spellcheck="false" required>
+            <button class="primary" id="runBtn" type="submit" data-i18n="runBtn">Check + build my command</button>
+          </div>
+          <div class="opts">
+            <label><span data-i18n="optLang">Report language</span>
+              <select id="optLang"><option value="en">English</option><option value="ar">العربية</option></select></label>
+            <label><span data-i18n="optFormat">Format</span>
+              <select id="optFormat"><option value="text">text</option><option value="md">Markdown</option><option value="json">JSON</option></select></label>
+            <label><span data-i18n="optCompare">Compare with rival (optional)</span>
+              <input type="text" id="optCompare" placeholder="https://rival.com" spellcheck="false"></label>
+            <label><span data-i18n="optFail">CI gate: fail under (optional)</span>
+              <input type="number" id="optFail" min="0" max="100" step="1" placeholder="70" style="width:90px"></label>
+            <label class="inline"><input type="checkbox" id="optSite"> <span data-i18n="optSite">Whole site (--site, sitemap)</span></label>
+          </div>
+        </form>
+
+        <div class="honesty" data-i18n="honesty"><strong>Honest limits of this browser demo:</strong> most websites don't send CORS headers, so your browser often <em>cannot</em> read their robots.txt / llms.txt even when those files exist. “Couldn't read it here” means <em>unknown</em>, not “missing” — and it is never scored. Browsers also can't impersonate GPTBot/ClaudeBot user-agents. The full audit (all 7 categories, live bot-access test, real score) runs locally with the CLI command below.</div>
+
+        <div class="result" id="liveResult" aria-live="polite"></div>
+
+        <div class="result" id="cmdResult">
+          <h3 data-i18n="cmdH">Run the full audit (60 seconds)</h3>
+          <p class="sub" data-i18n="cmdSub">Install from source today — the PyPI release is pending, so clone-install is the supported path until it lands:</p>
+          <div class="cmd"><pre id="installCmd">git clone https://github.com/pixelforgehq/ai-visibility-audit
+cd ai-visibility-audit &amp;&amp; pip install -e .</pre>
+            <button class="copy" type="button" data-copy="installCmd" data-i18n="copy">Copy</button></div>
+          <div class="cmd"><pre id="runCmd"></pre>
+            <button class="copy" type="button" data-copy="runCmd" data-i18n="copy">Copy</button></div>
+          <p class="sub" id="pypiNote" data-i18n="pypiNote">Once the PyPI release is published, the same audit will also run as <code>pip install ai-visibility-audit</code> or <code>uvx ai-visibility-audit …</code> — until then those commands won't resolve, so we don't pretend otherwise.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="checks-h">
+      <h2 id="checks-h" data-i18n="checksH">What the full audit checks (100 points)</h2>
+      <p class="sub" data-i18n="checksSub">Every point is traceable to bytes your server actually served during the run. No invented data, no rewarded tricks — a future-dated “freshness” signal is flagged, never scored.</p>
+      <div class="grid" id="checkGrid"></div>
+      <p class="sub" style="margin-top:16px" data-i18n="bands">Score bands: <strong>90+</strong> AI-native · <strong>75+</strong> Fully legible · <strong>55+</strong> AI-competitive · <strong>35+</strong> Partially visible · <strong>&lt;35</strong> AI-invisible</p>
+    </section>
+
+    <section aria-labelledby="sample-h">
+      <h2 id="sample-h" data-i18n="sampleH">See a real report</h2>
+      <p class="sub" data-i18n="sampleSub">Bundled sample reports from this repository's <code>examples/</code> folder — snapshots from when they were generated, not live results. This is exactly the JSON the CLI emits with <code>--format json</code>, rendered.</p>
+      <div class="sample-switch" id="sampleSwitch" role="group" aria-label="Sample reports"></div>
+      <div class="card" id="sampleCard" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="ar-h">
+      <h2 id="ar-h">العربية أولًا، مش ترجمة لاحقة</h2>
+      <p class="sub">أغلب أدوات AEO/GEO بتتجاهل الويب العربي تمامًا. الأداة دي اتولدت من تدقيق موقع ثنائي اللغة (عربي/إنجليزي) في الشارقة، فالتقارير العربية كاملة — مش ملخص — والفحص نفسه بيتأكد من <code>lang</code> و<code>dir="rtl"</code> للصفحات العربية. جرّب: <code dir="ltr">ai-visibility-audit https://example.com --lang ar</code> — واقرأ <a href="../README.ar.md">README.ar.md</a>.</p>
+    </section>
+
+    <section aria-labelledby="not-h">
+      <h2 id="not-h" data-i18n="notH">What it does not do</h2>
+      <div class="card">
+        <ul style="margin:0;padding-inline-start:1.2em;color:var(--muted)">
+          <li data-i18n="not1">It doesn't query ChatGPT/Claude/etc. for citation tests — that needs accounts and is rate-limited. It scores what your website itself controls.</li>
+          <li data-i18n="not2">Maps/review-grounded answers are a different game (reviews, directories). This tool is honest about that boundary instead of selling you a single magic number.</li>
+          <li data-i18n="not3">No accounts, no telemetry, no “AI score” theatre: if a check can't see evidence, it says so.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="foot">ai-visibility-audit is MIT-licensed open source.</span>
+    <a href="https://github.com/pixelforgehq/ai-visibility-audit">GitHub</a> ·
+    <a href="../README.md">README</a> · <a href="../README.ar.md">العربية</a> ·
+    <a href="sample-report.json">sample-report.json</a>
+  </footer>
+</div>
+
+<script type="application/json" id="sampleData">{"_provenance":"Bundled samples transcribed from examples/example-com-report.md and examples/manarat-sharjah-page-report.md in this repository. They are snapshots from when those reports were generated, NOT live results. Regenerate with: ai-visibility-audit <url> --format json","samples":[{"band":"AI-invisible","category_scores":{"crawler_access":17.0,"entity_facts":0.0,"freshness":10.0,"legibility":0.0,"llms_txt":0.0,"meta_i18n":1.5,"structured_data":0.0},"checks":[{"category":"crawler_access","details":{},"id":"robots.exists","max_points":6.0,"message":"robots.txt returned HTTP 404 — crawlers treat a missing file as 'allow all', but explicit rules are safer","points":3.0,"status":"warn"},{"category":"crawler_access","details":{},"id":"robots.ai_bots","max_points":10.0,"message":"No AI crawler is blocked, but none is named either — access relies on the wildcard rule alone","points":5.0,"status":"warn"},{"category":"crawler_access","details":{},"id":"bots.live_access","max_points":9.0,"message":"Homepage is actually served (HTTP 200, real content) to GPTBot, ClaudeBot, PerplexityBot and Googlebot","points":9.0,"status":"pass"},{"category":"llms_txt","details":{},"id":"llms.exists","max_points":8.0,"message":"/llms.txt missing or not served (HTTP 404) — this file is the map AI engines read first","points":0.0,"status":"fail"},{"category":"structured_data","details":{},"id":"schema.present","max_points":8.0,"message":"No JSON-LD structured data found — AI engines get no machine-readable facts about the business","points":0.0,"status":"fail"},{"category":"freshness","details":{},"id":"freshness.signal","max_points":10.0,"message":"Freshness signal present, latest 2026-12-01 (4 days ago at report time)","points":10.0,"status":"pass"},{"category":"legibility","details":{},"id":"content.words","max_points":7.0,"message":"Only 27 words in raw HTML — the page is probably JS-rendered or near-empty; crawlers see almost nothing","points":0.0,"status":"fail"},{"category":"legibility","details":{},"id":"content.structure","max_points":8.0,"message":"Structure: 0×H1, 0×H2, 0 question-style headings (Q&A-shaped content is what AI answers quote)","points":0.0,"status":"fail"},{"category":"entity_facts","details":{},"id":"facts.density","max_points":10.0,"message":"Entity facts on page: none found — fact-dense pages are what AI engines cite; vague marketing copy is ignored","points":0.0,"status":"fail"},{"category":"meta_i18n","details":{},"id":"meta.basics","max_points":5.0,"message":"Meta & language: title","points":1.5,"status":"fail"}],"error":null,"label":"example.com — 28.5/100 (AI-invisible)","score":28.5,"source_file":"examples/example-com-report.md","url":"https://example.com"},{"band":"AI-native","category_scores":{"crawler_access":25.0,"entity_facts":8.5,"freshness":10.0,"legibility":15.0,"llms_txt":15.0,"meta_i18n":5.0,"structured_data":20.0},"checks":[{"category":"crawler_access","details":{},"id":"robots.exists","max_points":6.0,"message":"robots.txt present","points":6.0,"status":"pass"},{"category":"crawler_access","details":{},"id":"robots.ai_bots","max_points":10.0,"message":"No AI crawler is blocked; 14 bots are named explicitly (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User…) — best practice","points":10.0,"status":"pass"},{"category":"crawler_access","details":{},"id":"bots.live_access","max_points":9.0,"message":"Homepage is actually served (HTTP 200, real content) to GPTBot, ClaudeBot, PerplexityBot and Googlebot","points":9.0,"status":"pass"},{"category":"llms_txt","details":{},"id":"llms.exists","max_points":8.0,"message":"/llms.txt present and served as text","points":8.0,"status":"pass"},{"category":"llms_txt","details":{},"id":"llms.quality","max_points":7.0,"message":"llms.txt quality: 378 words, 21 links, 6 sections","points":7.0,"status":"pass"},{"category":"structured_data","details":{},"id":"schema.present","max_points":8.0,"message":"JSON-LD present (7 blocks, types: BreadcrumbList, FAQPage, LocalBusiness, Organization, Service, WebPage, WebSite)","points":8.0,"status":"pass"},{"category":"structured_data","details":{},"id":"schema.entity","max_points":7.0,"message":"Entity schema (LocalBusiness, Organization) present with address/contact/sameAs facts","points":7.0,"status":"pass"},{"category":"structured_data","details":{},"id":"schema.coverage","max_points":5.0,"message":"Supporting schema: WebSite, WebPage/Article, FAQPage","points":5.0,"status":"pass"},{"category":"freshness","details":{},"id":"freshness.signal","max_points":10.0,"message":"Freshness signal present, latest 2026-12-01 (5 days ago at report time)","points":10.0,"status":"pass"},{"category":"legibility","details":{},"id":"content.words","max_points":7.0,"message":"1,230 words readable in raw HTML — content does not depend on JavaScript to exist","points":7.0,"status":"pass"},{"category":"legibility","details":{},"id":"content.structure","max_points":8.0,"message":"Structure: 1×H1, 8×H2, 3 question-style headings (Q&A-shaped content is what AI answers quote)","points":8.0,"status":"pass"},{"category":"entity_facts","details":{},"id":"facts.density","max_points":10.0,"message":"Entity facts on page: phone, email, address, sameAs profiles — fact-dense pages are what AI engines cite; vague marketing copy is ignored","points":8.5,"status":"pass"},{"category":"meta_i18n","details":{},"id":"meta.basics","max_points":5.0,"message":"Meta & language: title, meta description, canonical, OpenGraph, lang=en","points":5.0,"status":"pass"}],"error":null,"label":"Manarat Al Rowad, Sharjah page — 98.5/100 (AI-native)","score":98.5,"source_file":"examples/manarat-sharjah-page-report.md","url":"https://manarat-alrowad.com/en/areas/sharjah"}]}</script>
+<script>
+"use strict";
+/* ---------- i18n (UI chrome only; report content stays as generated) ---------- */
+const STR = {
+  en:{dir:"ltr",toggle:"العربية",
+    h1:'Is your website visible to AI answer engines — <span class="grad">or invisible to them?</span>',
+    lede:"When someone asks ChatGPT, Claude, Gemini or Perplexity “what's the best X in my city?”, the answer is built from sites those engines can actually read, understand and trust. This free tool audits that machine-readability layer — 100 points, zero dependencies, reports in English and Arabic.",
+    bFree:"Free & open source",bNoSignup:"No signup",bZero:"zero dependencies",
+    tryH:"Try it on your site",
+    trySub:"Enter a URL. Your browser will try to read its robots.txt and llms.txt directly, and we'll generate the exact command for the full 100-point audit. Nothing is sent to us — there is no backend and no tracking on this page.",
+    runBtn:"Check + build my command",optLang:"Report language",optFormat:"Format",
+    optCompare:"Compare with rival (optional)",optFail:"CI gate: fail under (optional)",
+    optSite:"Whole site (--site, sitemap)",
+    honesty:"<strong>Honest limits of this browser demo:</strong> most websites don't send CORS headers, so your browser often <em>cannot</em> read their robots.txt / llms.txt even when those files exist. “Couldn't read it here” means <em>unknown</em>, not “missing” — and it is never scored. Browsers also can't impersonate GPTBot/ClaudeBot user-agents. The full audit (all 7 categories, live bot-access test, real score) runs locally with the CLI command below.",
+    cmdH:"Run the full audit (60 seconds)",
+    cmdSub:"Install from source today — the PyPI release is pending, so clone-install is the supported path until it lands:",
+    copy:"Copy",copied:"Copied ✓",
+    pypiNote:"Once the PyPI release is published, the same audit will also run as <code>pip install ai-visibility-audit</code> or <code>uvx ai-visibility-audit …</code> — until then those commands won't resolve, so we don't pretend otherwise.",
+    checksH:"What the full audit checks (100 points)",
+    checksSub:"Every point is traceable to bytes your server actually served during the run. No invented data, no rewarded tricks — a future-dated “freshness” signal is flagged, never scored.",
+    bands:"Score bands: <strong>90+</strong> AI-native · <strong>75+</strong> Fully legible · <strong>55+</strong> AI-competitive · <strong>35+</strong> Partially visible · <strong>&lt;35</strong> AI-invisible",
+    sampleH:"See a real report",
+    sampleSub:"Bundled sample reports from this repository's <code>examples/</code> folder — snapshots from when they were generated, not live results. This is exactly the JSON the CLI emits with <code>--format json</code>, rendered.",
+    notH:"What it does not do",
+    not1:"It doesn't query ChatGPT/Claude/etc. for citation tests — that needs accounts and is rate-limited. It scores what your website itself controls.",
+    not2:"Maps/review-grounded answers are a different game (reviews, directories). This tool is honest about that boundary instead of selling you a single magic number.",
+    not3:"No accounts, no telemetry, no “AI score” theatre: if a check can't see evidence, it says so.",
+    foot:"ai-visibility-audit is MIT-licensed open source.",
+    checking:"Checking from your browser…",invalid:"That doesn't look like a valid http(s) URL.",
+    liveH:"Browser pre-check (partial — not a score)",
+    unknown:"Couldn't read it from the browser",
+    unknownWhy:"This usually means the site sends no CORS headers (normal!), or the request timed out / was blocked. It does NOT mean the file is missing. The CLI reads it server-side and gives the real verdict.",
+    robotsOk:"robots.txt is readable",llmsOk:"llms.txt is readable",llmsFullOk:"llms-full.txt is readable",
+    httpErr:(f,s)=>f+" answered HTTP "+s+" (readable response, so this is a real signal)",
+    blocked:(b)=>"Fully blocked for: "+b.join(", "),
+    named:(b)=>"Named explicitly: "+b.join(", "),
+    noBlock:"No common AI crawler is fully blocked in what we could read.",
+    wildcard:"A wildcard (User-agent: *) Disallow: / would block everyone — check this first.",
+    llmsStats:(w,l,s)=>w+" words · "+l+" links · "+s+" sections (## headings)",
+    llmsHtml:"It returned HTML, not plain text — likely an SPA fallback page, which AI engines can't use as an llms.txt.",
+    fixFirst:"Fix first",source:"Source snapshot:"},
+  ar:{dir:"rtl",toggle:"English",
+    h1:'هل موقعك ظاهر لمحركات إجابات الذكاء الاصطناعي — <span class="grad">ولا مختفي عنها؟</span>',
+    lede:"لما حد يسأل ChatGPT أو Claude أو Gemini أو Perplexity «مين أحسن حد في مدينتي؟»، الإجابة بتتبني من المواقع اللي المحركات قادرة تقرأها وتفهمها وتثق فيها. الأداة المجانية دي بتفحص طبقة قابلية القراءة الآلية — 100 نقطة، صفر مكتبات خارجية، وتقارير بالعربية والإنجليزية.",
+    bFree:"مجاني ومفتوح المصدر",bNoSignup:"بدون تسجيل",bZero:"صفر مكتبات خارجية",
+    tryH:"جرّب على موقعك",
+    trySub:"اكتب رابط موقعك. متصفحك هيحاول يقرأ robots.txt وllms.txt مباشرة، وهنولّد لك الأمر الدقيق للفحص الكامل (100 نقطة). مفيش حاجة بتتبعت لينا — الصفحة دي مفيهاش خادم ولا تتبع.",
+    runBtn:"افحص + ولّد الأمر",optLang:"لغة التقرير",optFormat:"الصيغة",
+    optCompare:"قارن بمنافس (اختياري)",optFail:"بوابة CI: افشل تحت (اختياري)",
+    optSite:"الموقع بالكامل (--site من الـsitemap)",
+    honesty:"<strong>حدود صريحة لنسخة المتصفح:</strong> أغلب المواقع مش بتبعت ترويسات CORS، فالمتصفح غالبًا <em>مش هيقدر</em> يقرأ robots.txt / llms.txt حتى لو موجودين. «معرفناش نقرأه هنا» معناها <em>غير معروف</em> مش «مش موجود» — ومش بتتحسب في أي درجة. والمتصفح كمان ميقدرش ينتحل user-agent بتاع GPTBot/ClaudeBot. الفحص الكامل (7 أقسام، تجربة حية للبوتات، درجة حقيقية) بيشتغل محليًا بالأمر اللي تحت.",
+    cmdH:"شغّل الفحص الكامل (60 ثانية)",
+    cmdSub:"ثبّت من المصدر النهاردة — إصدار PyPI لسه قيد الانتظار، فالتثبيت من الـclone هو الطريق المدعوم لحد ما ينزل:",
+    copy:"انسخ",copied:"اتنسخ ✓",
+    pypiNote:"لما إصدار PyPI يتنشر، نفس الفحص هيشتغل بـ<code dir=ltr>pip install ai-visibility-audit</code> أو <code dir=ltr>uvx ai-visibility-audit …</code> — لحد وقتها الأوامر دي مش هتشتغل، ومش هنمثل إنها شغالة.",
+    checksH:"الفحص الكامل بيشيك على إيه؟ (100 نقطة)",
+    checksSub:"كل نقطة مربوطة ببايتات خادمك قدمها فعلًا أثناء الفحص. مفيش بيانات مخترعة ولا مكافأة للحيل — تاريخ «حداثة» مزيف في المستقبل بيتفضح مش بيتحسب.",
+    bands:"شرائح الدرجات: <strong>90+</strong> AI-native · <strong>75+</strong> Fully legible · <strong>55+</strong> AI-competitive · <strong>35+</strong> Partially visible · <strong>&lt;35</strong> AI-invisible",
+    sampleH:"شوف تقرير حقيقي",
+    sampleSub:"تقارير عينة مدمجة من مجلد <code dir=ltr>examples/</code> في المستودع — لقطات من وقت إنشائها، مش نتائج حية. ده بالضبط الـJSON اللي الأداة بتطلعه بـ<code dir=ltr>--format json</code>، معروض قدامك.",
+    notH:"إيه اللي الأداة مش بتعمله",
+    not1:"مش بتسأل ChatGPT/Claude وغيرهم لاختبارات استشهاد — ده محتاج حسابات ومقيد بمعدل طلبات. هي بتقيّم اللي موقعك نفسه بيتحكم فيه.",
+    not2:"إجابات الخرائط والتقييمات لعبة تانية (تقييمات وأدلة). الأداة صريحة في الحد ده بدل ما تبيع لك رقم سحري واحد.",
+    not3:"مفيش حسابات ولا تتبع ولا مسرحية «درجة ذكاء اصطناعي»: لو فحص مش شايف دليل، بيقول كده.",
+    foot:"ai-visibility-audit مفتوح المصدر برخصة MIT.",
+    checking:"بنشيك من متصفحك…",invalid:"ده مش شكله رابط http(s) صالح.",
+    liveH:"فحص أولي من المتصفح (جزئي — مش درجة)",
+    unknown:"معرفناش نقرأه من المتصفح",
+    unknownWhy:"ده غالبًا معناه إن الموقع مش بيبعت ترويسات CORS (طبيعي!)، أو الطلب خلص وقته/اتحظر. ده مش معناه إن الملف مش موجود. الأداة بتقرأه من جهة الخادم وبتدي الحكم الحقيقي.",
+    robotsOk:"robots.txt قابل للقراءة",llmsOk:"llms.txt قابل للقراءة",llmsFullOk:"llms-full.txt قابل للقراءة",
+    httpErr:(f,s)=>f+" رد بـHTTP "+s+" (رد قابل للقراءة، فدي إشارة حقيقية)",
+    blocked:(b)=>"محظور بالكامل عن: "+b.join("، "),
+    named:(b)=>"مذكور صراحة: "+b.join("، "),
+    noBlock:"مفيش زاحف ذكاء اصطناعي شائع محظور بالكامل في اللي قدرنا نقرأه.",
+    wildcard:"قاعدة Wildcard ‏(User-agent: *) مع Disallow: / هتحظر الكل — شيك على دي الأول.",
+    llmsStats:(w,l,s)=>w+" كلمة · "+l+" رابط · "+s+" قسم (عناوين ##)",
+    llmsHtml:"رجّع HTML مش نص عادي — غالبًا صفحة SPA احتياطية، ومحركات الذكاء الاصطناعي مش هتستخدمها كـllms.txt.",
+    fixFirst:"أصلح أولًا",source:"لقطة من:"}
+};
+let lang = (navigator.language||"en").toLowerCase().startsWith("ar") ? "ar" : "en";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- check catalogue (mirrors the CLI's 7 categories) ---------- */
+const CATS = [
+  ["crawler_access",25,"Crawler access","وصول الزواحف","robots.txt doesn't block known AI/search bots — and the homepage is actually served to real AI-bot user-agents, not a CDN challenge page.","إن robots.txt مش بيمنع بوتات الذكاء الاصطناعي والبحث المعروفة — وإن الصفحة بتتقدم فعلًا لما تتجاب بـuser-agent حقيقي، مش صفحة تحقق من الـCDN."],
+  ["llms_txt",15,"llms.txt","/llms.txt exists, is real text (not an SPA fallback), and is useful: title, sections, links to key pages.","وجود /llms.txt وإنه نص حقيقي مش صفحة HTML احتياطية، وإنه مفيد: عنوان وأقسام وروابط للصفحات الأساسية."],
+  ["structured_data",20,"Structured data","JSON-LD present; Organization/LocalBusiness entity schema with address/phone/sameAs; WebSite, WebPage, FAQPage coverage.","وجود JSON-LD وسكيما الكيان بالعنوان والهاتف وروابط الحسابات، وتغطية WebSite وFAQPage."],
+  ["legibility",15,"Content legibility","Enough words readable in raw HTML (not JS-only), sane H1/H2 structure, question-style headings AI answers can quote.","كلمات كافية في HTML الخام من غير جافاسكريبت، وبنية عناوين سليمة، وعناوين على هيئة أسئلة تقتبسها إجابات الذكاء الاصطناعي."],
+  ["freshness",10,"Freshness","A truthful dateModified / <time> / Last-Modified signal. Future-dated “freshness” is flagged, never rewarded.","إشارة تاريخ حقيقية. والتواريخ المزيفة في المستقبل بتتفضح مش بتتكافأ."],
+  ["entity_facts",10,"Entity fact density","Phone, email, address, sameAs profiles, opening hours — fact-dense pages get cited; vague marketing copy gets ignored.","هاتف وإيميل وعنوان وحسابات وساعات عمل — الصفحات الغنية بالحقائق هي اللي بتتستشهد بيها."],
+  ["meta_i18n",5,"Meta & language","Title, description, canonical, OpenGraph, lang — and dir=\"rtl\" for Arabic-majority pages.","العنوان والوصف والـcanonical والـOpenGraph وlang — وdir=\"rtl\" للصفحات أغلبها عربي."]
+];
+function renderCheckGrid(){
+  $("#checkGrid").innerHTML = CATS.map(c =>
+    `<div class="check-card"><span class="pts">${c[1]} pts</span><h3>${esc(lang==="ar"?c[3]:c[2])}</h3><p>${esc(lang==="ar"?c[5]:c[4])}</p></div>`).join("");
+}
+
+/* ---------- language toggle ---------- */
+function applyLang(){
+  const t = STR[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = t.dir;
+  $("#langToggle").textContent = t.toggle;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (typeof t[k] === "string") el.innerHTML = t[k];
+  });
+  renderCheckGrid();
+  if (samples.length) renderSample(currentSample);
+}
+$("#langToggle").addEventListener("click", () => { lang = lang==="ar" ? "en" : "ar"; applyLang(); });
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll("[data-copy]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const text = document.getElementById(btn.getAttribute("data-copy")).textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch(e){
+      const ta = document.createElement("textarea"); ta.value = text;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(_){}
+      ta.remove();
+    }
+    const old = btn.textContent; btn.textContent = STR[lang].copied;
+    setTimeout(() => btn.textContent = STR[lang].copy, 1600);
+  });
+});
+
+/* ---------- command generation ---------- */
+function normalize(raw){
+  raw = (raw||"").trim();
+  if (!raw) return null;
+  if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+  try {
+    const u = new URL(raw);
+    if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".")) return null;
+    return u;
+  } catch(e){ return null; }
+}
+const shellQuote = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
+function buildCommand(u){
+  const parts = ["ai-visibility-audit", shellQuote(u.href)];
+  const l = $("#optLang").value, f = $("#optFormat").value;
+  if (l !== "en") parts.push("--lang", l);
+  if (f !== "text") parts.push("--format", f);
+  if (f === "md") parts.push("-o", "report.md");
+  if ($("#optSite").checked) parts.push("--site", "--max-pages", "30");
+  const rival = normalize($("#optCompare").value);
+  if (rival) parts.push("--compare", shellQuote(rival.href));
+  const fail = $("#optFail").value.trim();
+  if (fail !== "" && isFinite(+fail)) parts.push("--fail-under", String(Math.max(0, Math.min(100, +fail))));
+  return parts.join(" ");
+}
+
+/* ---------- live browser pre-check (CORS permitting, honestly labelled) ---------- */
+const AI_BOTS = ["GPTBot","OAI-SearchBot","ChatGPT-User","ClaudeBot","Claude-SearchBot","Claude-User",
+  "anthropic-ai","PerplexityBot","Perplexity-User","Google-Extended","CCBot","Applebot-Extended",
+  "Meta-ExternalAgent","Amazonbot","Bytespider","cohere-ai","Diffbot","YouBot"];
+async function fetchText(url, ms=8000){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, {mode:"cors", credentials:"omit", redirect:"follow", signal:ctl.signal});
+    const text = r.ok ? await r.text() : "";
+    return {readable:true, status:r.status, ok:r.ok, text};
+  } catch(e){
+    return {readable:false, status:null, ok:false, text:"", error:String(e && e.name || e)};
+  } finally { clearTimeout(timer); }
+}
+function parseRobots(text){
+  const groups = []; let cur = null;
+  for (const rawLine of text.split(/\r?\n/)){
+    const line = rawLine.replace(/#.*$/, "").trim();
+    if (!line) continue;
+    const i = line.indexOf(":"); if (i < 0) continue;
+    const key = line.slice(0,i).trim().toLowerCase(), val = line.slice(i+1).trim();
+    if (key === "user-agent"){
+      if (!cur || cur.rules.length) { cur = {agents:[], rules:[]}; groups.push(cur); }
+      cur.agents.push(val);
+    } else if (cur && (key === "disallow" || key === "allow")){
+      cur.rules.push({key, val});
+    }
+  }
+  const fullyBlocked = a => groups.some(g =>
+    g.agents.some(x => x.toLowerCase() === a.toLowerCase()) &&
+    g.rules.some(r => r.key === "disallow" && r.val === "/") &&
+    !g.rules.some(r => r.key === "allow" && r.val === "/"));
+  return {
+    named: AI_BOTS.filter(b => groups.some(g => g.agents.some(x => x.toLowerCase() === b.toLowerCase()))),
+    blocked: AI_BOTS.filter(fullyBlocked),
+    wildcardBlock: fullyBlocked("*")
+  };
+}
+function verdict(icon, title, bodyHtml){
+  return `<div class="verdict"><div class="icon" aria-hidden="true">${icon}</div><div><h3>${esc(title)}</h3>${bodyHtml}</div></div>`;
+}
+async function liveCheck(u){
+  const t = STR[lang], box = $("#liveResult");
+  box.className = "result show";
+  box.innerHTML = `<h3>${esc(t.liveH)}</h3><p class="sub">${esc(t.checking)}</p>`;
+  const origin = u.origin;
+  const [robots, llms, llmsFull] = await Promise.all([
+    fetchText(origin + "/robots.txt"), fetchText(origin + "/llms.txt"), fetchText(origin + "/llms-full.txt")
+  ]);
+  let html = `<h3>${esc(t.liveH)}</h3>`;
+
+  if (!robots.readable){
+    html += verdict("❔", "robots.txt — " + t.unknown, `<p>${esc(t.unknownWhy)}</p>`);
+  } else if (!robots.ok){
+    html += verdict("⚠️", t.httpErr("robots.txt", robots.status),
+      `<p>${esc(lang==="ar" ? "الزواحف بتعتبر غيابه «اسمح للكل»، بس القواعد الصريحة أأمن." : "Crawlers treat a missing robots.txt as “allow all”, but explicit rules are safer.")}</p>`);
+  } else {
+    const p = parseRobots(robots.text);
+    let body = "";
+    if (p.wildcardBlock) body += `<p>⛔ ${esc(t.wildcard)}</p>`;
+    if (p.blocked.length) body += `<p>⛔ ${esc(t.blocked(p.blocked))}</p>`;
+    if (!p.blocked.length && !p.wildcardBlock) body += `<p>✅ ${esc(t.noBlock)}</p>`;
+    if (p.named.length) body += `<p>${esc(t.named(p.named))}</p>`;
+    body += `<details><summary>${esc(lang==="ar"?"عرض المحتوى":"Show content")}</summary><pre>${esc(robots.text.slice(0,4000))}</pre></details>`;
+    html += verdict(p.blocked.length || p.wildcardBlock ? "⛔" : "✅", t.robotsOk, body);
+  }
+
+  for (const [file, res, okLabel] of [["llms.txt", llms, t.llmsOk], ["llms-full.txt", llmsFull, t.llmsFullOk]]){
+    if (!res.readable){
+      html += verdict("❔", file + " — " + t.unknown, `<p>${esc(t.unknownWhy)}</p>`);
+    } else if (!res.ok){
+      html += verdict("⚠️", t.httpErr(file, res.status), "");
+    } else if (/^\s*<!doctype html|^\s*<html/i.test(res.text)){
+      html += verdict("⚠️", okLabel, `<p>${esc(t.llmsHtml)}</p>`);
+    } else {
+      const words = res.text.split(/\s+/).filter(Boolean).length;
+      const links = (res.text.match(/\]\((https?:[^)]+)\)/g) || []).length;
+      const sections = (res.text.match(/^##\s/gm) || []).length;
+      html += verdict("✅", okLabel, `<p>${esc(t.llmsStats(words, links, sections))}</p>` +
+        `<details><summary>${esc(lang==="ar"?"عرض المحتوى":"Show content")}</summary><pre>${esc(res.text.slice(0,4000))}</pre></details>`);
+    }
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- form ---------- */
+$("#auditForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const u = normalize($("#urlInput").value);
+  const box = $("#liveResult");
+  if (!u){
+    box.className = "result show";
+    box.innerHTML = verdict("⚠️", STR[lang].invalid, "");
+    $("#cmdResult").className = "result";
+    return;
+  }
+  $("#urlInput").value = u.href;
+  $("#runCmd").textContent = buildCommand(u);
+  $("#cmdResult").className = "result show";
+  const btn = $("#runBtn"); btn.disabled = true;
+  try { await liveCheck(u); } finally { btn.disabled = false; }
+});
+["optLang","optFormat","optCompare","optFail","optSite"].forEach(id =>
+  document.getElementById(id).addEventListener("change", () => {
+    const u = normalize($("#urlInput").value);
+    if (u && $("#cmdResult").classList.contains("show")) $("#runCmd").textContent = buildCommand(u);
+  }));
+
+/* ---------- bundled sample reports ---------- */
+let samples = [], currentSample = 0;
+function renderSample(idx){
+  currentSample = idx;
+  const s = samples[idx]; if (!s) return;
+  document.querySelectorAll("#sampleSwitch button").forEach((b,i) =>
+    b.setAttribute("aria-pressed", i === idx ? "true" : "false"));
+  const catName = key => { const c = CATS.find(c => c[0] === key); return c ? (lang==="ar" ? c[3] : c[2]) : key; };
+  const catMax  = key => { const c = CATS.find(c => c[0] === key); return c ? c[1] : 0; };
+  const cats = Object.entries(s.category_scores).map(([k,v]) => {
+    const max = catMax(k), pct = max ? Math.round(v/max*100) : 0;
+    return `<div class="cat"><span>${esc(catName(k))}</span><span class="bar"><span class="fill" style="display:block;width:${pct}%"></span></span><span class="val">${v}/${max}</span></div>`;
+  }).join("");
+  const checks = s.checks.map(c =>
+    `<li><span class="tag ${esc(c.status)}">${esc(c.status.toUpperCase())}</span><span class="cid">${esc(c.id)}</span> <span class="cmsg">(${c.points}/${c.max_points}) — ${esc(c.message)}</span></li>`).join("");
+  const fix = s.checks.filter(c => c.status !== "pass");
+  $("#sampleCard").innerHTML = `
+    <div class="score-head">
+      <div class="gauge" style="--pct:${s.score}"><div class="inner"><div><div class="num">${s.score}</div><div class="of">/ 100</div></div></div></div>
+      <div>
+        <div class="band">${esc(s.band)}</div>
+        <div dir="ltr" style="text-align:start"><a href="${esc(s.url)}" rel="noopener">${esc(s.url)}</a></div>
+        <div class="cmsg">${esc(STR[lang].source)} <code dir="ltr">${esc(s.source_file||"")}</code></div>
+      </div>
+      <div class="cats">${cats}</div>
+    </div>
+    <ul class="checks">${checks}</ul>
+    ${fix.length ? `<h3 style="margin-top:20px">${esc(STR[lang].fixFirst)}</h3><ol>${fix.map(c=>`<li><span class="cid">${esc(c.id)}</span> <span class="cmsg">— ${esc(c.message)}</span></li>`).join("")}</ol>` : ""}`;
+}
+async function loadSamples(){
+  let data = null;
+  try {
+    const r = await fetch("sample-report.json", {credentials:"omit"});
+    if (r.ok) data = await r.json();
+  } catch(e){ /* file:// or offline: fall through to the embedded copy */ }
+  if (!data){
+    try { data = JSON.parse(document.getElementById("sampleData").textContent); } catch(e){}
+  }
+  samples = (data && data.samples) || [];
+  $("#sampleSwitch").innerHTML = samples.map((s,i) =>
+    `<button type="button" aria-pressed="${i===0}" data-i="${i}">${esc(s.label)}</button>`).join("");
+  document.querySelectorAll("#sampleSwitch button").forEach(b =>
+    b.addEventListener("click", () => renderSample(+b.getAttribute("data-i"))));
+  if (samples.length) renderSample(0);
+}
+applyLang();
+loadSamples();
+</script>
+</body>
+</html>
