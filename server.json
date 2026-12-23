@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.pixelforgehq/ai-visibility-audit",
+  "title": "AI Visibility Audit",
+  "description": "Audit a site's visibility to AI answer engines: AEO/GEO checks in English and Arabic.",
+  "repository": {
+    "url": "https://github.com/pixelforgehq/ai-visibility-audit",
+    "source": "github"
+  },
+  "version": "0.4.0",
+  "websiteUrl": "https://pixelforgehq.github.io/ai-visibility-audit/",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "ai-visibility-audit",
+      "version": "0.4.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Run the MCP server (uvx ai-visibility-audit mcp)"
+        }
+      ]
+    }
+  ]
+}

@@ -13,7 +13,7 @@ When someone asks ChatGPT, Claude, Gemini or Perplexity *"what is the best X in 
 
 > 🇪🇬🇦🇪 **العربية؟** اقرأ [README.ar.md](README.ar.md) — الفحص والتقارير متاحة بالعربية بالكامل: `ai-visibility-audit https://example.com --lang ar`
 >
-> 🌐 **No-install demo:** open [`demo/index.html`](demo/index.html) (or host the [`demo/`](demo/) folder anywhere static) — enter a URL, get a browser pre-check of its `robots.txt`/`llms.txt` where CORS allows, the exact CLI command for the full audit, and real sample reports rendered. No signup, no backend, no tracking. See [`demo/README.md`](demo/README.md) for its honest limits.
+> 🌐 **No-install demo:** open the [live demo](https://pixelforgehq.github.io/ai-visibility-audit/) (source: [`demo/index.html`](demo/index.html)) — enter a URL, get a browser pre-check of its `robots.txt`/`llms.txt` where CORS allows, the exact CLI command for the full audit, and real sample reports rendered. No signup, no backend, no tracking. See [`demo/README.md`](demo/README.md) for its honest limits.
 
 ![ai-visibility-audit — Is your website visible to AI answer engines? 100-point score, English/Arabic RTL reports, MIT, zero dependencies](assets/social-preview.png)
 
@@ -29,7 +29,7 @@ ai-visibility-audit https://example.com --lang ar
 
 That's it. Python ≥ 3.10, nothing else to install — the standard library is the whole dependency tree.
 
-> **PyPI status:** the PyPI release is **pending**, so clone-install above is the supported path today. Once it lands, the same audit will run as `pip install ai-visibility-audit` or `uvx ai-visibility-audit https://example.com` — until then those commands won't resolve, and this README won't pretend otherwise.
+> **PyPI status:** published — `pip install ai-visibility-audit`, or run the MCP server with `uvx ai-visibility-audit mcp`. Clone-install above also works. The same audit also runs as `uvx ai-visibility-audit https://example.com`.
 
 ![Terminal demo: ai-visibility-audit scoring example.com 28.5/100 (AI-invisible) with category scores and a fix-first list](assets/demo.svg)
 
@@ -94,7 +94,7 @@ Most AEO/GEO tooling ignores the Arabic web entirely. This tool was distilled fr
 
 - **Full Arabic reports** (`--lang ar`) — every label, verdict and fix-first item, not a summary. See [README.ar.md](README.ar.md).
 - The audit itself checks `lang` and **`dir="rtl"`** on Arabic-majority pages — a missing `dir` is a real legibility bug for Arabic content, and now it's a scored one.
-- The [web demo](demo/index.html) is bilingual too, with an RTL toggle (Arabic browsers start in Arabic).
+- The [web demo](https://pixelforgehq.github.io/ai-visibility-audit/) is bilingual too, with an RTL toggle (Arabic browsers start in Arabic).
 
 ## Use it from your agent / CI
 
@@ -121,8 +121,8 @@ Three integrations are landing alongside this README — each file in the repo r
 
 - [x] Multi-page audit (audit a whole sitemap, not one page) — shipped in 0.2.0 as `--site`
 - [x] Competitor comparison mode (your score vs. a rival's, side by side) — shipped in 0.3.0 as `--compare`
-- [x] Free static web demo with sample reports — [`demo/`](demo/)
-- [ ] PyPI release (`pip install` / `uvx`) — pending; clone-install until then
+- [x] Free static web demo with sample reports — [live demo](https://pixelforgehq.github.io/ai-visibility-audit/) ([`demo/`](demo/))
+- [x] PyPI release (`pip install ai-visibility-audit` / `uvx ai-visibility-audit mcp`)
 - [ ] Citation-matrix helper (structured prompt sets for manual EN/AR citation testing)
 - [ ] HTML report output
 
