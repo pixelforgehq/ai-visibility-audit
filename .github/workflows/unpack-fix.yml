@@ -1,0 +1,47 @@
+name: unpack-fix
+on:
+  push:
+    branches: ["fix/p0-fetch-and-robots"]
+    paths: ["ai-visibility-audit-fix.zip"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/p0-fetch-and-robots
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unpack fixed tree and test
+        run: |
+          set -euxo pipefail
+          test -f ai-visibility-audit-fix.zip
+          rm -rf /tmp/fix && mkdir -p /tmp/fix
+          unzip -q ai-visibility-audit-fix.zip -d /tmp/fix
+          find /tmp/fix -maxdepth 3 -print | head -n 300
+          SRC=/tmp/fix
+          if [ ! -f "$SRC/pyproject.toml" ] && [ ! -d "$SRC/tests" ] && [ ! -f "$SRC/README.md" ]; then
+            CANDIDATE=$(find /tmp/fix -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ -n "$CANDIDATE" ]; then SRC="$CANDIDATE"; fi
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          rm -rf "$SRC/.git"
+          find "$SRC" -name __pycache__ -type d -prune -exec rm -rf {} + || true
+          rsync -a --exclude='.git/' --exclude='ai-visibility-audit-fix.zip' --exclude='.github/workflows/unpack-fix.yml' "$SRC"/ ./
+          rm -f ai-visibility-audit-fix.zip .github/workflows/unpack-fix.yml
+          python -m pip install -q pytest
+          PYTHONPATH=.:src python -m pytest -q 2>&1 | tee /tmp/pytest.log
+          grep -E '(^| )50 passed' /tmp/pytest.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "fix(p0): fetch and robots handling"
+          git push origin HEAD:fix/p0-fetch-and-robots
