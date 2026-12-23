@@ -15,6 +15,7 @@ from urllib.parse import urljoin, urlparse
 
 from . import checks
 from .fetcher import fetch
+from .messages import band_name, t
 from .sitemap import discover_pages
 
 CATEGORY_MAX = {
@@ -33,16 +34,16 @@ PAGE_MAX = sum(CATEGORY_MAX[c] for c in PAGE_CATEGORIES)    # 60
 SITE_MAX = sum(CATEGORY_MAX[c] for c in SITE_CATEGORIES)    # 40
 
 
-def band_for(score: float) -> str:
+def band_for(score: float, lang: str = "en") -> str:
     if score >= 90:
-        return "AI-native"
+        return band_name(lang, "native")
     if score >= 75:
-        return "Fully legible"
+        return band_name(lang, "legible")
     if score >= 55:
-        return "AI-competitive"
+        return band_name(lang, "competitive")
     if score >= 35:
-        return "Partially visible"
-    return "AI-invisible"
+        return band_name(lang, "partial")
+    return band_name(lang, "invisible")
 
 
 def _points(results: list) -> float:
@@ -127,46 +128,47 @@ class SiteAuditReport:
 
 # ------------------------------------------------------------------ check runners
 
-def run_site_checks(root: str, timeout: float, live_bots: bool, page_url: str) -> list:
+def run_site_checks(root: str, timeout: float, live_bots: bool, page_url: str,
+                    lang: str = "en") -> list:
     """Robots + llms.txt + live bot access. These describe the whole site."""
     robots = fetch(urljoin(root, "/robots.txt"), timeout=timeout)
     llms = fetch(urljoin(root, "/llms.txt"), timeout=timeout)
     llms_full = fetch(urljoin(root, "/llms-full.txt"), timeout=timeout)
     results: list = []
-    results += checks.check_robots(robots)
+    results += checks.check_robots(robots, lang)
     if live_bots:
-        results.append(checks.check_bot_access(page_url, timeout))
+        results.append(checks.check_bot_access(page_url, timeout, lang))
     else:
         results.append(checks.CheckResult(
             "bots.live_access", "crawler_access", "warn", 4.5, 9,
-            "Live bot-access test skipped (--no-live-bots); scored neutral", {}))
-    results += checks.check_llms(llms, llms_full)
+            t(lang, "bots.live_access.skipped"), {}))
+    results += checks.check_llms(llms, llms_full, lang)
     return results
 
 
-def run_page_checks(html: str, headers: dict) -> list:
+def run_page_checks(html: str, headers: dict, lang: str = "en") -> list:
     """Everything that varies per page: schema, legibility, freshness, facts, meta."""
     docs = checks.extract_jsonld(html)
     results: list = []
-    results += checks.check_schema(html)
-    results.append(checks.check_freshness(html, docs, headers))
-    results += checks.check_content(html, "")
-    results.append(checks.check_facts(html, docs))
-    results.append(checks.check_meta(html))
+    results += checks.check_schema(html, lang)
+    results.append(checks.check_freshness(html, docs, headers, lang))
+    results += checks.check_content(html, "", lang)
+    results.append(checks.check_facts(html, docs, lang))
+    results.append(checks.check_meta(html, lang))
     return results
 
 
-def audit_page(url: str, timeout: float) -> PageAudit:
+def audit_page(url: str, timeout: float, lang: str = "en") -> PageAudit:
     r = fetch(url, timeout=timeout)
     if r.status is None:
-        return PageAudit(url, 0, error=f"Could not fetch page: {r.error}", counted=False)
+        return PageAudit(url, 0, error=t(lang, "audit.page_fail", error=r.error), counted=False)
     if r.status in (404, 410):
         dead = checks.CheckResult(
             "page.dead", "legibility", "fail", 0, 0,
-            f"Page listed in the sitemap returns HTTP {r.status} — a dead URL in your sitemap actively misleads crawlers; remove or fix it", {})
+            t(lang, "page.dead", status=r.status), {})
         return PageAudit(url, 0, results=[dead],
                          error=f"HTTP {r.status}", counted=True)
-    results = run_page_checks(r.body or "", r.headers)
+    results = run_page_checks(r.body or "", r.headers, lang)
     # A truncated body (intermediary cut the stream) is audited as-is, but the
     # caveat travels with the score so reports never present it as clean truth.
     return PageAudit(url, _points(results), results, error=r.error)
@@ -180,7 +182,8 @@ def normalize_url(url: str) -> str:
     return url
 
 
-def run_audit(url: str, timeout: float = 15.0, live_bots: bool = True) -> AuditReport:
+def run_audit(url: str, timeout: float = 15.0, live_bots: bool = True,
+              lang: str = "en") -> AuditReport:
     url = normalize_url(url)
     parsed = urlparse(url)
     root = f"{parsed.scheme}://{parsed.netloc}"
@@ -188,11 +191,12 @@ def run_audit(url: str, timeout: float = 15.0, live_bots: bool = True) -> AuditR
 
     home = fetch(page_url, timeout=timeout)
     if home.status is None:
-        return AuditReport(url, 0, band_for(0), error=f"Could not fetch the site: {home.error}")
-    results = run_site_checks(root, timeout, live_bots, page_url)
-    results += run_page_checks(home.body or "", home.headers)
+        return AuditReport(url, 0, band_for(0, lang),
+                           error=t(lang, "audit.site_fail", error=home.error))
+    results = run_site_checks(root, timeout, live_bots, page_url, lang)
+    results += run_page_checks(home.body or "", home.headers, lang)
     score = _points(results)
-    return AuditReport(url, score, band_for(score), results, _cat_scores(results))
+    return AuditReport(url, score, band_for(score, lang), results, _cat_scores(results))
 
 
 def aggregate_site_score(site_points: float, page_scores: list[float]) -> float:
@@ -203,7 +207,8 @@ def aggregate_site_score(site_points: float, page_scores: list[float]) -> float:
 
 
 def run_site_audit(url: str, timeout: float = 15.0, live_bots: bool = True,
-                   max_pages: int = 20, sitemap_url: str | None = None) -> SiteAuditReport:
+                   max_pages: int = 20, sitemap_url: str | None = None,
+                   lang: str = "en") -> SiteAuditReport:
     url = normalize_url(url)
     parsed = urlparse(url)
     root = f"{parsed.scheme}://{parsed.netloc}"
@@ -211,23 +216,24 @@ def run_site_audit(url: str, timeout: float = 15.0, live_bots: bool = True,
 
     home = fetch(home_url, timeout=timeout)
     if home.status is None:
-        return SiteAuditReport(url, 0, band_for(0), error=f"Could not fetch the site: {home.error}")
+        return SiteAuditReport(url, 0, band_for(0, lang),
+                               error=t(lang, "audit.site_fail", error=home.error))
 
-    site_results = run_site_checks(root, timeout, live_bots, home_url)
+    site_results = run_site_checks(root, timeout, live_bots, home_url, lang)
     site_points = _points(site_results)
 
     page_urls, discovery_error = discover_pages(url, timeout=timeout,
                                                 max_pages=max_pages,
-                                                sitemap_url=sitemap_url)
+                                                sitemap_url=sitemap_url, lang=lang)
     pages: list[PageAudit] = []
     for pu in page_urls:
         if pu.rstrip("/") == home_url.rstrip("/"):
-            results = run_page_checks(home.body or "", home.headers)
+            results = run_page_checks(home.body or "", home.headers, lang)
             pages.append(PageAudit(pu, _points(results), results))
         else:
-            pages.append(audit_page(pu, timeout))
+            pages.append(audit_page(pu, timeout, lang))
 
     counted = [p.score for p in pages if p.counted]
     score = aggregate_site_score(site_points, counted)
-    return SiteAuditReport(url, score, band_for(score), site_results,
+    return SiteAuditReport(url, score, band_for(score, lang), site_results,
                            _cat_scores(site_results), pages, discovery_error)

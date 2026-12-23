@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urlparse
 
 from .fetcher import fetch
+from .messages import t
 
 _LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
 
@@ -54,7 +55,8 @@ def parse_sitemap_xml(xml_text: str) -> tuple[list[str], list[str]]:
 
 
 def discover_pages(root_url: str, timeout: float = 15.0,
-                   max_pages: int = 20, sitemap_url: str | None = None) -> tuple[list[str], str | None]:
+                   max_pages: int = 20, sitemap_url: str | None = None,
+                   lang: str = "en") -> tuple[list[str], str | None]:
     """Discover up to `max_pages` same-host page URLs from the sitemap.
 
     Returns (urls, error). The site's root URL is always first.
@@ -100,5 +102,5 @@ def discover_pages(root_url: str, timeout: float = 15.0,
             break
 
     if not fetched_any:
-        return pages[:max_pages], "No sitemap could be fetched — audited the homepage only. Add a sitemap.xml to enable full-site audits."
+        return pages[:max_pages], t(lang, "sitemap.none")
     return pages[:max_pages], None

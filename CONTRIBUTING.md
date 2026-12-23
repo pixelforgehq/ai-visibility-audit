@@ -12,7 +12,9 @@ Thanks for helping make the bilingual web more legible to AI engines.
 ## Easy first contributions
 
 - Add a crawler to `src/ai_visibility_audit/bots.py` — one line, plus a link to the vendor's official crawler documentation in your PR description.
-- Translate report labels (`src/ai_visibility_audit/report.py`) into a new language.
+- Translate a new language: the message catalogue in `src/ai_visibility_audit/messages.py`
+  holds every user-facing check message and the score bands, and the label tables in
+  `src/ai_visibility_audit/report.py` hold the section headings and column names.
 - Add a fixture-based test for an edge case you hit in the wild.
 
 ## Development

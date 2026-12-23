@@ -4,9 +4,9 @@
 
 When someone asks ChatGPT, Claude, Gemini or Perplexity *"what is the best X in my city?"*, the answer is built from websites those engines can actually **read, understand and trust**. Most websites were only ever optimised for Google blue links. This tool audits the other half: the machine-readability layer that decides whether an AI answer names you or your competitor.
 
-Zero dependencies. Pure Python standard library. Reports in **English and Arabic** — built for the bilingual (EN/AR) web that most AEO tools ignore.
+Zero dependencies. Pure Python standard library. Reports in **English and Arabic** — built for the bilingual (EN/AR) web that most AEO tools ignore. In Arabic, every check message, score band and section heading is translated; check ids (`robots.exists`), technical tokens (`robots.txt`, `llms.txt`, `JSON-LD`, bot names, HTTP codes) and JSON keys stay in English.
 
-> 🇪🇬🇦🇪 **العربية؟** اقرأ [README.ar.md](README.ar.md) — الفحص والتقارير متاحة بالعربية بالكامل: `ai-visibility-audit https://example.com --lang ar`
+> 🇪🇬🇦🇪 **العربية؟** اقرأ [README.ar.md](README.ar.md) — تقرير عربي كامل: عناوين الأقسام ورسائل الفحوصات وأسماء التصنيفات كلها بالعربية، وتبقى معرّفات الفحص والرموز التقنية ومفاتيح JSON بالإنجليزية: `ai-visibility-audit https://example.com --lang ar`
 
 ## Install
 

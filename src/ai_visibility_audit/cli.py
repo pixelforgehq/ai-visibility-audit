@@ -14,6 +14,7 @@ import sys
 from . import __version__
 from .audit import run_audit, run_site_audit
 from .compare import build_comparison
+from .messages import t
 from .report import (to_compare_markdown, to_compare_text, to_json, to_markdown,
                      to_site_markdown, to_site_text, to_text)
 
@@ -51,8 +52,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.site:
             return run_site_audit(u, timeout=args.timeout,
                                   live_bots=not args.no_live_bots,
-                                  max_pages=args.max_pages, sitemap_url=args.sitemap)
-        return run_audit(u, timeout=args.timeout, live_bots=not args.no_live_bots)
+                                  max_pages=args.max_pages, sitemap_url=args.sitemap,
+                                  lang=args.lang)
+        return run_audit(u, timeout=args.timeout, live_bots=not args.no_live_bots,
+                         lang=args.lang)
 
     report = _run(args.url)
     if args.compare:
@@ -79,7 +82,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             f.write(out if out.endswith("\n") else out + "\n")
-        print(f"Report written to {args.output} — score {report.score}/100 ({report.band})")
+        print(t(args.lang, "cli.report_written", path=args.output,
+                score=report.score, band=report.band))
     else:
         print(out)
 
