@@ -29,3 +29,8 @@ python -m pytest -q
 
 - Keep the change focused; describe the real-world site behaviour that motivated it.
 - Make sure `python -m pytest -q` passes on Python 3.10+.
+
+
+## Suggesting a new check
+
+When proposing a new check, please explain the signal it measures, why it matters for AI answer engines, and how it can be verified from the bytes the target server actually served. Include an example of a passing and a failing page where possible.
