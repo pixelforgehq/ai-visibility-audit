@@ -1,0 +1,46 @@
+# Example: audit your site's AI visibility on a schedule and in PRs.
+# Copy this file to .github/workflows/ai-visibility.yml in your repo,
+# change the URL, and set fail-under to a gate you can actually hold.
+# Pin the action to a release tag once one exists (e.g. @v0.4.0);
+# @main always runs the newest code.
+name: AI Visibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  pull_request:
+    paths:
+      - "public/**" # robots.txt, llms.txt, sitemap changes
+      - "src/**"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Audit AI visibility
+        id: audit
+        uses: pixelforgehq/ai-visibility-audit@main
+        with:
+          url: https://example.com
+          fail-under: "70"
+          # site: "true"          # audit every sitemap page
+          # compare: |            # head-to-head vs competitors
+          #   https://competitor.example
+
+      - name: Show score
+        if: always()
+        run: |
+          echo "Score: ${{ steps.audit.outputs.score }}/100 (${{ steps.audit.outputs.band }})"
+          echo "JSON report: ${{ steps.audit.outputs.report-path }}"
+
+      - name: Upload JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-visibility-report
+          path: ${{ steps.audit.outputs.report-path }}
+          if-no-files-found: ignore

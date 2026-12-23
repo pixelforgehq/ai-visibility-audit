@@ -8,3 +8,14 @@ build/
 venv/
 *.md.orig
 .DS_Store
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+
+# --fix output (generated drafts, review before committing anywhere)
+ai-visibility-fixes/

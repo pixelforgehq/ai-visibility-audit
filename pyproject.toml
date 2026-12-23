@@ -1,32 +1,50 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-visibility-audit"
-version = "0.3.0"
-description = "Audit how visible a website is to AI answer engines (ChatGPT, Claude, Gemini, Perplexity) — AEO/GEO checks with English and Arabic reports. Zero dependencies."
+version = "0.4.0"
+description = "Audit how visible a website is to AI answer engines (ChatGPT, Claude, Gemini, Perplexity) — AEO/GEO checks with English and Arabic reports. Zero dependencies, CLI + MCP server + GitHub Action."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Moayad Elganzory" }]
-keywords = ["aeo", "geo", "seo", "llms.txt", "ai-search", "answer-engine-optimization", "chatgpt", "claude", "perplexity"]
+keywords = ["aeo", "geo", "seo", "llms.txt", "ai-search", "answer-engine-optimization", "chatgpt", "claude", "perplexity", "mcp", "model-context-protocol"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Internet :: WWW/HTTP",
     "Natural Language :: Arabic",
     "Natural Language :: English",
 ]
+dependencies = []
+
+[project.optional-dependencies]
+# Development only — the runtime package stays zero-dependency.
+dev = ["pytest", "build", "twine"]
 
 [project.urls]
-Homepage = "https://github.com/Moayadelganzory2657/ai-visibility-audit"
-Issues = "https://github.com/Moayadelganzory2657/ai-visibility-audit/issues"
+Homepage = "https://github.com/pixelforgehq/ai-visibility-audit"
+Repository = "https://github.com/pixelforgehq/ai-visibility-audit"
+Issues = "https://github.com/pixelforgehq/ai-visibility-audit/issues"
+Changelog = "https://github.com/pixelforgehq/ai-visibility-audit/blob/main/CHANGELOG.md"
 
+# The main script shares the distribution name, so `uvx ai-visibility-audit
+# https://example.com` and `pipx run ai-visibility-audit ...` work with no
+# --from flag. The MCP server is `uvx --from ai-visibility-audit
+# ai-visibility-audit-mcp` (or `uvx ai-visibility-audit mcp`).
 [project.scripts]
 ai-visibility-audit = "ai_visibility_audit.cli:main"
+ai-visibility-audit-mcp = "ai_visibility_audit.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

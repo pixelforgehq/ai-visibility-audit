@@ -1,0 +1,139 @@
+name: "AI Visibility Audit"
+description: >-
+  Score how visible a website is to AI answer engines (ChatGPT, Claude,
+  Gemini, Perplexity): robots.txt AI-bot rules, live bot access, llms.txt,
+  JSON-LD, legibility, freshness and entity facts. Zero-dependency Python,
+  English/Arabic reports, optional CI score gate.
+author: "Moayad Elganzory"
+branding:
+  icon: "eye"
+  color: "purple"
+
+inputs:
+  url:
+    description: "Site or page URL to audit (https:// added if missing)"
+    required: true
+  fail-under:
+    description: "Fail the job if the score is below this value (empty = report only)"
+    required: false
+    default: ""
+  site:
+    description: "Audit the whole site via its sitemap (true/false)"
+    required: false
+    default: "false"
+  max-pages:
+    description: "With site=true: maximum sitemap pages to audit"
+    required: false
+    default: "20"
+  compare:
+    description: "Competitor URL(s) to compare against, one per line"
+    required: false
+    default: ""
+  no-live-bots:
+    description: "Skip the live fetch test with AI bot user-agents (true/false)"
+    required: false
+    default: "false"
+  python-version:
+    description: "Python version used to run the audit"
+    required: false
+    default: "3.12"
+
+outputs:
+  score:
+    description: "Audit score out of 100"
+    value: ${{ steps.audit.outputs.score }}
+  band:
+    description: "Score band (AI-native / Fully legible / AI-competitive / Partially visible / AI-invisible)"
+    value: ${{ steps.audit.outputs.band }}
+  report-path:
+    description: "Path to the JSON report file"
+    value: ${{ steps.audit.outputs.report-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install ai-visibility-audit (from this action's checkout)
+      shell: bash
+      # Installing from the action path means the action always runs the
+      # exact code of the ref the workflow pinned — no PyPI dependency.
+      run: python -m pip install --quiet "${{ github.action_path }}"
+
+    - name: Run audit
+      id: audit
+      shell: bash
+      env:
+        AVA_URL: ${{ inputs.url }}
+        AVA_FAIL_UNDER: ${{ inputs.fail-under }}
+        AVA_SITE: ${{ inputs.site }}
+        AVA_MAX_PAGES: ${{ inputs.max-pages }}
+        AVA_COMPARE: ${{ inputs.compare }}
+        AVA_NO_LIVE_BOTS: ${{ inputs.no-live-bots }}
+      run: |
+        python - <<'PY'
+        import json, os, subprocess, sys
+
+        # Inputs arrive via env vars and are passed as argv, never through
+        # a shell string — a URL containing quotes or $(...) stays inert.
+        def truthy(v):
+            return v.strip().lower() in ("1", "true", "yes")
+
+        base = [sys.executable, "-m", "ai_visibility_audit", os.environ["AVA_URL"]]
+        if truthy(os.environ.get("AVA_SITE", "")):
+            base += ["--site", "--max-pages", os.environ.get("AVA_MAX_PAGES") or "20"]
+        for rival in (os.environ.get("AVA_COMPARE") or "").splitlines():
+            if rival.strip():
+                base += ["--compare", rival.strip()]
+        if truthy(os.environ.get("AVA_NO_LIVE_BOTS", "")):
+            base.append("--no-live-bots")
+
+        # JSON run -> outputs + report file + job summary.
+        proc = subprocess.run(base + ["--format", "json"],
+                              capture_output=True, text=True)
+        report_path = os.path.join(os.environ.get("RUNNER_TEMP", "."),
+                                   "ai-visibility-report.json")
+        with open(report_path, "w", encoding="utf-8") as f:
+            f.write(proc.stdout)
+        try:
+            data = json.loads(proc.stdout)
+            main = data.get("main", data)  # compare mode nests under "main"
+            score, band = main["score"], main["band"]
+        except Exception:
+            print(proc.stdout)
+            print(proc.stderr, file=sys.stderr)
+            sys.exit(proc.returncode or 2)
+
+        # Summary is rendered from the same JSON run, so the score in the
+        # summary can never disagree with the score output (one audit,
+        # one set of fetches — no second run).
+        lines = [f"## AI Visibility Audit: {os.environ['AVA_URL']}", "",
+                 f"**Score: {score}/100 — {band}**", ""]
+        checks = (main.get("checks") or main.get("site_checks") or [])
+        for c in checks:
+            if c.get("status") in ("warn", "fail"):
+                lines.append(f"- [{c['status'].upper()}] **{c['id']}** "
+                              f"({c['points']}/{c['max_points']}) — {c['message']}")
+        for v in data.get("versus", []):
+            lines.append(f"- vs {v['rival']}: score delta "
+                         f"{v['score_delta']:+} (positive = rival ahead)")
+        rendered = "\n".join(lines) + "\n"
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write(rendered)
+        print(rendered)
+
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"score={score}\nband={band}\nreport-path={report_path}\n")
+
+        fail_under = (os.environ.get("AVA_FAIL_UNDER") or "").strip()
+        if fail_under and float(score) < float(fail_under):
+            print(f"::error::AI visibility score {score}/100 is below "
+                  f"the fail-under gate of {fail_under}")
+            sys.exit(1)
+        sys.exit(proc.returncode)
+        PY

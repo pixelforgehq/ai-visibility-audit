@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="620" viewBox="0 0 980 620" role="img" aria-label="Terminal demo: ai-visibility-audit scoring example.com 28.5 out of 100, AI-invisible, with a fix-first list.">
+  <title>ai-visibility-audit terminal demo (sample output for example.com, from examples/example-com-report.md)</title>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 17px; white-space: pre; }
+    .ln { opacity: 0; animation: reveal .3s ease forwards; }
+    @keyframes reveal { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .ln { opacity: 1; animation: none; } }
+  </style>
+  <rect width="980" height="620" rx="14" fill="#0a0f1e"/>
+  <rect width="980" height="44" rx="14" fill="#131a30"/>
+  <circle cx="28" cy="22" r="7" fill="#fb7185"/><circle cx="54" cy="22" r="7" fill="#fbbf24"/><circle cx="80" cy="22" r="7" fill="#34d399"/>
+  <text x="490" y="28" fill="#9aa7c7" text-anchor="middle" font-size="14">ai-visibility-audit — sample output (examples/example-com-report.md)</text>
+  <text x="30" y="74" fill="#e8ecf8" class="ln" style="animation-delay:0.0s">$ ai-visibility-audit https://example.com</text>
+<text x="30" y="100" fill="#9aa7c7" class="ln" style="animation-delay:0.35s"> </text>
+<text x="30" y="126" fill="#e8ecf8" class="ln" style="animation-delay:0.7s">AI Visibility Audit: https://example.com</text>
+<text x="30" y="152" fill="#fb7185" class="ln" style="animation-delay:1.05s">Score: 28.5/100 — Band: AI-invisible</text>
+<text x="30" y="178" fill="#9aa7c7" class="ln" style="animation-delay:1.4s"> </text>
+<text x="30" y="204" fill="#818cf8" class="ln" style="animation-delay:1.75s">Category scores</text>
+<text x="30" y="230" fill="#9aa7c7" class="ln" style="animation-delay:2.1s">- Crawler access (robots.txt + live bot fetch): 17.0/25</text>
+<text x="30" y="256" fill="#9aa7c7" class="ln" style="animation-delay:2.45s">- llms.txt: 0.0/15</text>
+<text x="30" y="282" fill="#9aa7c7" class="ln" style="animation-delay:2.8s">- Structured data (JSON-LD): 0.0/20</text>
+<text x="30" y="308" fill="#9aa7c7" class="ln" style="animation-delay:3.15s">- Content legibility in raw HTML: 0.0/15</text>
+<text x="30" y="334" fill="#9aa7c7" class="ln" style="animation-delay:3.5s">- Freshness signals: 10.0/10</text>
+<text x="30" y="360" fill="#9aa7c7" class="ln" style="animation-delay:3.85s">- Entity fact density: 0.0/10</text>
+<text x="30" y="386" fill="#9aa7c7" class="ln" style="animation-delay:4.2s">- Meta &amp; language basics: 1.5/5</text>
+<text x="30" y="412" fill="#9aa7c7" class="ln" style="animation-delay:4.55s"> </text>
+<text x="30" y="438" fill="#fbbf24" class="ln" style="animation-delay:4.9s">Fix first</text>
+<text x="30" y="464" fill="#e8ecf8" class="ln" style="animation-delay:5.25s">1. llms.exists — /llms.txt missing (HTTP 404)</text>
+<text x="30" y="490" fill="#e8ecf8" class="ln" style="animation-delay:5.6s">1. schema.present — No JSON-LD structured data found</text>
+<text x="30" y="516" fill="#e8ecf8" class="ln" style="animation-delay:5.95s">1. content.words — Only 27 words in raw HTML</text>
+<text x="30" y="542" fill="#9aa7c7" class="ln" style="animation-delay:6.3s"> </text>
+<text x="30" y="568" fill="#5eead4" class="ln" style="animation-delay:6.65s">$ ai-visibility-audit https://example.com --lang ar</text>
+</svg>
