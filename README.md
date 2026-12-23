@@ -29,7 +29,7 @@ ai-visibility-audit https://example.com --lang ar
 
 That's it. Python ≥ 3.10, nothing else to install — the standard library is the whole dependency tree.
 
-> **PyPI status:** published — `pip install ai-visibility-audit`, or run the MCP server with `uvx ai-visibility-audit mcp`. Clone-install above also works. Once it lands, the same audit will run as `pip install ai-visibility-audit` or `uvx ai-visibility-audit https://example.com` — until then those commands won't resolve, and this README won't pretend otherwise.
+> **PyPI status:** published — `pip install ai-visibility-audit`, or run the MCP server with `uvx ai-visibility-audit mcp`. Clone-install above also works. The same audit also runs as `uvx ai-visibility-audit https://example.com`.
 
 ![Terminal demo: ai-visibility-audit scoring example.com 28.5/100 (AI-invisible) with category scores and a fix-first list](assets/demo.svg)
 
