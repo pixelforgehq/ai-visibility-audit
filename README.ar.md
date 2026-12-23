@@ -13,7 +13,7 @@ git clone https://github.com/pixelforgehq/ai-visibility-audit
 cd ai-visibility-audit && pip install -e .
 ```
 
-> **حالة PyPI:** الإصدار على PyPI **متاح دلوقتي**: `pip install ai-visibility-audit`، أو شغّل خادم MCP بـ `uvx ai-visibility-audit mcp`. والتثبيت من المصدر أعلاه شغال كمان. لما ينزل، هيشتغل بنفس الطريقة بـ `pip install ai-visibility-audit` أو `uvx ai-visibility-audit https://example.com` — لحد وقتها الأوامر دي مش هتشتغل، ومش هنوهمك بغير كده.
+> **حالة PyPI:** الإصدار على PyPI **متاح دلوقتي**: `pip install ai-visibility-audit`، أو شغّل خادم MCP بـ `uvx ai-visibility-audit mcp`. والتثبيت من المصدر أعلاه شغال كمان. الأوامر دي شغالة دلوقتي.
 
 ## الاستخدام
 
