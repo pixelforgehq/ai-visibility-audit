@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python 3.10+ (uvx/pipx/pip) or the bundled MCP server. Network access to the audited site.
 metadata:
   author: Moayad Elganzory
-  version: "0.4.0"
+  version: "0.4.1"
   homepage: https://github.com/pixelforgehq/ai-visibility-audit
 ---
 
