@@ -29,7 +29,7 @@ uvx ai-visibility-audit https://example.com --fix           # draft fix files
 pip install ai-visibility-audit   # or: git clone + pip install -e .
 ```
 
-If PyPI install fails (package not yet published in your environment),
+If installing from PyPI fails (offline or restricted environment),
 fall back to running from a clone: `git clone
 https://github.com/pixelforgehq/ai-visibility-audit && cd
 ai-visibility-audit && pip install -e .`

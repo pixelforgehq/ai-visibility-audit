@@ -1,0 +1,11 @@
+name: Feature request
+description: A new check or report improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: What AI engines cannot read today}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: How the check would verify it from served bytes}

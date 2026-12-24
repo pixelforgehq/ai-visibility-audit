@@ -14,26 +14,25 @@ When someone asks ChatGPT, Claude, Gemini or Perplexity *"what is the best X in 
 > 🇪🇬🇦🇪 **العربية؟** اقرأ [README.ar.md](README.ar.md) — الفحص والتقارير متاحة بالعربية بالكامل: `ai-visibility-audit https://example.com --lang ar`
 >
 > 🌐 **No-install demo:** open the [live demo](https://pixelforgehq.github.io/ai-visibility-audit/) (source: [`demo/index.html`](demo/index.html)) — enter a URL, get a browser pre-check of its `robots.txt`/`llms.txt` where CORS allows, the exact CLI command for the full audit, and real sample reports rendered. No signup, no backend, no tracking. See [`demo/README.md`](demo/README.md) for its honest limits.
+> 📊 **Dataset study:** [STUDY.md](STUDY.md) — 200 curated Egypt/UAE/global sites attempted; of 104 with readable robots.txt, 29.8% fully block at least one AI crawler (denominators and limits in the study).
 
 ![ai-visibility-audit — Is your website visible to AI answer engines? 100-point score, English/Arabic RTL reports, MIT, zero dependencies](assets/social-preview.png)
 
 ## Quickstart (60 seconds)
 
 ```bash
-git clone https://github.com/pixelforgehq/ai-visibility-audit
-cd ai-visibility-audit && pip install -e .
-
-ai-visibility-audit https://example.com
-ai-visibility-audit https://example.com --lang ar
+uvx ai-visibility-audit https://example.com
+uvx ai-visibility-audit https://example.com --fix
+uvx ai-visibility-audit https://example.com --lang ar
+# or: pip install ai-visibility-audit
 ```
 
 That's it. Python ≥ 3.10, nothing else to install — the standard library is the whole dependency tree.
+From source: `git clone https://github.com/pixelforgehq/ai-visibility-audit && cd ai-visibility-audit && pip install -e .`
 
-> **PyPI status:** published — `pip install ai-visibility-audit`, or run the MCP server with `uvx ai-visibility-audit mcp`. Clone-install above also works. The same audit also runs as `uvx ai-visibility-audit https://example.com`.
+![Terminal demo: ai-visibility-audit scoring example.com 28.5/100 (AI-invisible) with category scores and a fix-first list](https://raw.githubusercontent.com/pixelforgehq/ai-visibility-audit/main/assets/demo.gif)
 
-![Terminal demo: ai-visibility-audit scoring example.com 28.5/100 (AI-invisible) with category scores and a fix-first list](assets/demo.svg)
-
-*Sample output for `example.com`, from [`examples/example-com-report.md`](examples/example-com-report.md). (Maintainers: `assets/demo.svg` is a generated terminal-style asset — swap in a recorded GIF/asciinema cast here if you prefer motion.)*
+*Sample output for `example.com` (28.5/100), from [`examples/example-com-report.md`](examples/example-com-report.md).*
 
 ## What it checks (100 points)
 
@@ -78,7 +77,7 @@ In `--compare` mode you get a score table, per-category deltas, and the exact ch
 
 ## Real example reports
 
-Snapshots in [`examples/`](examples/) — regenerate any of them with `--format md`:
+Snapshots in [`examples/`](examples/), generated with v0.1.0 — the rubric has gained checks since, so regenerate any of them with the current version (`--format md`) before quoting a score as current:
 
 | Report | Score | What it shows |
 |---|---|---|
@@ -98,10 +97,10 @@ Most AEO/GEO tooling ignores the Arabic web entirely. This tool was distilled fr
 
 ## Use it from your agent / CI
 
-Three integrations are landing alongside this README — each file in the repo root is the source of truth for its exact invocation once merged:
+Three integrations ship in this repo:
 
-- **MCP server** — a Model Context Protocol wrapper that exposes the audit as a tool, so MCP-capable assistants (Claude and friends) can audit a URL mid-conversation and reason over the structured JSON report instead of guessing.
-- **`SKILL.md`** — an agent skill describing when to reach for this tool and how to run it, for skill-aware coding agents. Drop it in and your agent knows to check AI visibility before/after shipping site changes.
+- **MCP server** (`uvx ai-visibility-audit mcp`, listed in the MCP Registry as `io.github.pixelforgehq/ai-visibility-audit`) — a Model Context Protocol wrapper that exposes the audit as a tool, so MCP-capable assistants (Claude and friends) can audit a URL mid-conversation and reason over the structured JSON report instead of guessing.
+- **[`skills/ai-visibility-audit/SKILL.md`](skills/ai-visibility-audit/SKILL.md)** — an agent skill describing when to reach for this tool and how to run it, for skill-aware coding agents. Drop it in and your agent knows to check AI visibility before/after shipping site changes.
 - **GitHub Action (`action.yml`)** — run the audit in CI on every deploy and gate on a score floor, the same idea as `--fail-under` locally. Illustrative shape (see `action.yml` for the real inputs):
 
   ```yaml
@@ -129,13 +128,6 @@ Three integrations are landing alongside this README — each file in the repo r
 ## Contributing
 
 Contributions are welcome — especially new crawler entries in `src/ai_visibility_audit/bots.py` (one line each, with a source link in your PR), new checks (pure functions over fetched content, with tests), and translations. Ground rules: zero dependencies, no invented data, no dark patterns. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## For maintainers: launch checklist
-
-- **Suggested GitHub topics** (repo Settings → Topics; not settable from code): `aeo`, `geo`, `llms-txt`, `ai-search`, `answer-engine-optimization`, `generative-engine-optimization`, `seo`, `chatgpt`, `claude`, `perplexity`, `arabic`, `rtl`, `mcp`, `github-action`, `python`, `zero-dependencies`
-- **Social preview:** upload [`assets/social-preview.png`](assets/social-preview.png) (1280×640) under Settings → General → Social preview.
-- **Demo hosting:** publish [`demo/`](demo/) on GitHub Pages or any static host, then link it from the repo description.
-- **Before announcing MCP / SKILL / Action:** confirm the merged filenames and inputs, and replace the illustrative Action snippet above with the real one.
 
 ## License
 

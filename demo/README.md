@@ -39,5 +39,5 @@ cd ai-visibility-audit && pip install -e .
 ai-visibility-audit https://your-site.com        # add --lang ar for Arabic
 ```
 
-(PyPI release pending — clone-install is the supported path until it lands;
-then `pip install ai-visibility-audit` / `uvx ai-visibility-audit …` will work.)
+(Or skip the clone: `pip install ai-visibility-audit`, or run it with
+`uvx ai-visibility-audit …`.)
