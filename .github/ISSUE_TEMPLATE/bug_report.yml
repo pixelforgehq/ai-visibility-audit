@@ -1,0 +1,15 @@
+name: Bug report
+description: A check scored wrong, crashed, or misread a site
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes: {label: Audited URL, placeholder: "https://example.com"}
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes: {label: Command and output, description: "Exact command, version (ai-visibility-audit --version), and the report lines you dispute"}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: What the server actually serves, description: "Evidence (robots.txt / llms.txt / HTML snippet) showing the expected result"}

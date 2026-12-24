@@ -1,0 +1,12 @@
+name: New crawler entry
+description: Add an AI/search bot to the robots.txt checks
+labels: [enhancement]
+body:
+  - type: input
+    id: bot
+    attributes: {label: Bot user-agent token, placeholder: "ExampleBot"}
+    validations: {required: true}
+  - type: input
+    id: source
+    attributes: {label: Source link, description: "Operator documentation naming the token"}
+    validations: {required: true}

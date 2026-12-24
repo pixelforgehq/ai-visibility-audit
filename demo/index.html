@@ -154,13 +154,12 @@
 
         <div class="result" id="cmdResult">
           <h3 data-i18n="cmdH">Run the full audit (60 seconds)</h3>
-          <p class="sub" data-i18n="cmdSub">Install from source today — the PyPI release is pending, so clone-install is the supported path until it lands:</p>
-          <div class="cmd"><pre id="installCmd">git clone https://github.com/pixelforgehq/ai-visibility-audit
-cd ai-visibility-audit &amp;&amp; pip install -e .</pre>
+          <p class="sub" data-i18n="cmdSub">Run it now — no clone needed. Install once:</p>
+          <div class="cmd"><pre id="installCmd">pip install ai-visibility-audit</pre>
             <button class="copy" type="button" data-copy="installCmd" data-i18n="copy">Copy</button></div>
           <div class="cmd"><pre id="runCmd"></pre>
             <button class="copy" type="button" data-copy="runCmd" data-i18n="copy">Copy</button></div>
-          <p class="sub" id="pypiNote" data-i18n="pypiNote">Once the PyPI release is published, the same audit will also run as <code>pip install ai-visibility-audit</code> or <code>uvx ai-visibility-audit …</code> — until then those commands won't resolve, so we don't pretend otherwise.</p>
+          <p class="sub" id="pypiNote" data-i18n="pypiNote">Or skip installing: run any command below with <code>uvx ai-visibility-audit …</code> instead. MCP server: <code>uvx ai-visibility-audit mcp</code>.</p>
         </div>
       </div>
     </section>
@@ -220,9 +219,9 @@ const STR = {
     optSite:"Whole site (--site, sitemap)",
     honesty:"<strong>Honest limits of this browser demo:</strong> most websites don't send CORS headers, so your browser often <em>cannot</em> read their robots.txt / llms.txt even when those files exist. “Couldn't read it here” means <em>unknown</em>, not “missing” — and it is never scored. Browsers also can't impersonate GPTBot/ClaudeBot user-agents. The full audit (all 7 categories, live bot-access test, real score) runs locally with the CLI command below.",
     cmdH:"Run the full audit (60 seconds)",
-    cmdSub:"Install from source today — the PyPI release is pending, so clone-install is the supported path until it lands:",
+    cmdSub:"Run it now — no clone needed. Install once:",
     copy:"Copy",copied:"Copied ✓",
-    pypiNote:"Once the PyPI release is published, the same audit will also run as <code>pip install ai-visibility-audit</code> or <code>uvx ai-visibility-audit …</code> — until then those commands won't resolve, so we don't pretend otherwise.",
+    pypiNote:"Or skip installing: run any command below with <code>uvx ai-visibility-audit …</code> instead. MCP server: <code>uvx ai-visibility-audit mcp</code>.",
     checksH:"What the full audit checks (100 points)",
     checksSub:"Every point is traceable to bytes your server actually served during the run. No invented data, no rewarded tricks — a future-dated “freshness” signal is flagged, never scored.",
     bands:"Score bands: <strong>90+</strong> AI-native · <strong>75+</strong> Fully legible · <strong>55+</strong> AI-competitive · <strong>35+</strong> Partially visible · <strong>&lt;35</strong> AI-invisible",
@@ -257,9 +256,9 @@ const STR = {
     optSite:"الموقع بالكامل (--site من الـsitemap)",
     honesty:"<strong>حدود صريحة لنسخة المتصفح:</strong> أغلب المواقع مش بتبعت ترويسات CORS، فالمتصفح غالبًا <em>مش هيقدر</em> يقرأ robots.txt / llms.txt حتى لو موجودين. «معرفناش نقرأه هنا» معناها <em>غير معروف</em> مش «مش موجود» — ومش بتتحسب في أي درجة. والمتصفح كمان ميقدرش ينتحل user-agent بتاع GPTBot/ClaudeBot. الفحص الكامل (7 أقسام، تجربة حية للبوتات، درجة حقيقية) بيشتغل محليًا بالأمر اللي تحت.",
     cmdH:"شغّل الفحص الكامل (60 ثانية)",
-    cmdSub:"ثبّت من المصدر النهاردة — إصدار PyPI لسه قيد الانتظار، فالتثبيت من الـclone هو الطريق المدعوم لحد ما ينزل:",
+    cmdSub:"شغّلها دلوقتي — من غير clone. ثبّتها مرة واحدة:",
     copy:"انسخ",copied:"اتنسخ ✓",
-    pypiNote:"لما إصدار PyPI يتنشر، نفس الفحص هيشتغل بـ<code dir=ltr>pip install ai-visibility-audit</code> أو <code dir=ltr>uvx ai-visibility-audit …</code> — لحد وقتها الأوامر دي مش هتشتغل، ومش هنمثل إنها شغالة.",
+    pypiNote:"أو من غير تثبيت: شغّل أي أمر تحت بـ<code dir=ltr>uvx ai-visibility-audit …</code> بدلًا منه. خادم MCP: <code dir=ltr>uvx ai-visibility-audit mcp</code>.",
     checksH:"الفحص الكامل بيشيك على إيه؟ (100 نقطة)",
     checksSub:"كل نقطة مربوطة ببايتات خادمك قدمها فعلًا أثناء الفحص. مفيش بيانات مخترعة ولا مكافأة للحيل — تاريخ «حداثة» مزيف في المستقبل بيتفضح مش بيتحسب.",
     bands:"شرائح الدرجات: <strong>90+</strong> AI-native · <strong>75+</strong> Fully legible · <strong>55+</strong> AI-competitive · <strong>35+</strong> Partially visible · <strong>&lt;35</strong> AI-invisible",
