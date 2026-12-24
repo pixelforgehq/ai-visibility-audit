@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-visibility-audit"
-version = "0.4.0"
+version = "0.4.1"
 description = "Audit how visible a website is to AI answer engines (ChatGPT, Claude, Gemini, Perplexity) — AEO/GEO checks with English and Arabic reports. Zero dependencies, CLI + MCP server + GitHub Action."
 readme = "README.md"
 license = "MIT"
